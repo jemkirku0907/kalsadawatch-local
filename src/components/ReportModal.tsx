@@ -38,7 +38,7 @@ export function ReportModal({
 
   useEffect(() => {
     if (!isOpen) return;
-    const t = window.setTimeout(() => inputRef.current?.focus(), 30);
+    const t = window.setTimeout(() => inputRef.current?.focus(), 40);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -75,16 +75,18 @@ export function ReportModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="local-report-title"
-      className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs"
+      className="fixed inset-0 z-[1200] flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/80 backdrop-blur-xs"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-5 shadow-2xl space-y-4">
+      <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl bg-slate-900 border-t sm:border border-slate-700 p-5 pb-7 sm:pb-5 shadow-2xl space-y-4">
+        <div className="w-10 h-1 rounded-full bg-slate-700 mx-auto sm:hidden" />
+
         <div className="flex items-start justify-between gap-2">
           <div>
             <h2 id="local-report-title" className="text-base font-bold text-white">
-              Pin Road Hazard (Saved Locally)
+              Pin Road Hazard
             </h2>
             <p className="text-xs text-slate-400 font-mono-num mt-0.5">
               {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
@@ -93,7 +95,7 @@ export function ReportModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -114,10 +116,10 @@ export function ReportModal({
                 key={val}
                 type="button"
                 onClick={() => setType(val)}
-                className={`px-3 py-2.5 rounded-xl border font-semibold text-left cursor-pointer ${
+                className={`min-h-[44px] px-3 py-2.5 rounded-xl border font-semibold text-left cursor-pointer ${
                   type === val
                     ? 'bg-sky-500/20 border-sky-400 text-sky-100'
-                    : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-600'
+                    : 'bg-slate-950 border-slate-800 text-slate-300'
                 }`}
               >
                 {label}
@@ -129,7 +131,7 @@ export function ReportModal({
             <button
               type="button"
               onClick={() => setSeverity('moderate')}
-              className={`px-3 py-2 rounded-xl border font-semibold cursor-pointer ${
+              className={`min-h-[42px] px-3 py-2 rounded-xl border font-semibold cursor-pointer ${
                 severity === 'moderate'
                   ? 'bg-amber-500/20 border-amber-400 text-amber-100'
                   : 'bg-slate-950 border-slate-800 text-slate-300'
@@ -140,7 +142,7 @@ export function ReportModal({
             <button
               type="button"
               onClick={() => setSeverity('severe')}
-              className={`px-3 py-2 rounded-xl border font-semibold cursor-pointer ${
+              className={`min-h-[42px] px-3 py-2 rounded-xl border font-semibold cursor-pointer ${
                 severity === 'severe'
                   ? 'bg-red-500/20 border-red-400 text-red-100'
                   : 'bg-slate-950 border-slate-800 text-slate-300'
@@ -164,7 +166,7 @@ export function ReportModal({
                 if (error && e.target.value.trim().length >= 2) setError(null);
               }}
               placeholder="e.g. España Blvd near Lacson Ave"
-              className={`w-full px-3 py-2.5 rounded-xl bg-slate-950 border text-slate-100 ${
+              className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-950 border text-slate-100 text-sm ${
                 error ? 'border-red-400' : 'border-slate-700'
               }`}
             />
@@ -187,23 +189,23 @@ export function ReportModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="e.g. Deep lubak on outer lane, hidden when raining"
-              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 resize-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 text-sm resize-none"
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-1">
+          <div className="flex gap-2 pt-1">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 cursor-pointer"
+              className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-700 text-slate-300 font-semibold hover:bg-slate-800 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold cursor-pointer"
+              className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold cursor-pointer"
             >
-              Save on Device
+              Save Pin
             </button>
           </div>
         </form>

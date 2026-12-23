@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import {
-  ArrowLeft,
   ArrowRight,
   CloudRain,
   Compass,
   MapPin,
   Navigation,
   ShieldAlert,
+  Smartphone,
   Sparkles,
   Waves,
 } from 'lucide-react';
@@ -22,50 +22,17 @@ export function App() {
 
   if (viewMode === 'app') {
     return (
-      <div className="min-h-screen bg-[#0b1120] text-slate-100 flex flex-col">
-        <header className="border-b border-slate-800 bg-[#0b1120]/95 backdrop-blur sticky top-0 z-[700]">
-          <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setViewMode('landing')}
-                className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-slate-500 text-xs font-semibold text-slate-200 flex items-center gap-1.5 cursor-pointer"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                Back to Showcase
-              </button>
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-sky-500 text-slate-950 flex items-center justify-center">
-                  <Compass className="w-4 h-4" />
-                </div>
-                <span className="font-extrabold text-sm sm:text-base text-white">KalsadaWatch</span>
-              </div>
-            </div>
-            <span className="text-xs text-slate-400 hidden sm:inline">
-              Live Road Hazards, Traffic &amp; Weather Map
-            </span>
-          </div>
-        </header>
-
-        <main className="max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 flex-1">
-          <InteractiveApp />
-        </main>
+      <div className="min-h-[100dvh] bg-[#060a14] flex items-center justify-center">
+        <InteractiveApp onBackToLanding={() => setViewMode('landing')} />
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-[#0b1120] text-slate-100 flex flex-col">
-      <a
-        href="#showcase"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[900] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-sky-500 focus:text-slate-950 focus:font-bold focus:text-xs"
-      >
-        Skip to interactive map
-      </a>
-
-      {/* Navbar */}
+      {/* Sticky Navbar */}
       <header className="sticky top-0 z-[700] border-b border-slate-800/80 bg-[#0b1120]/95 backdrop-blur">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <a href="#top" className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-sky-500 text-slate-950 flex items-center justify-center">
               <Compass className="w-5 h-5" />
@@ -75,7 +42,7 @@ export function App() {
 
           <nav aria-label="Main navigation" className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-300">
             <a href="#showcase" className="hover:text-white transition">
-              Live Showcase
+              Phone Showcase
             </a>
             <a href="#features" className="hover:text-white transition">
               Features
@@ -90,19 +57,20 @@ export function App() {
             onClick={() => setViewMode('app')}
             className="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"
           >
-            Launch Full App
-            <ArrowRight className="w-3.5 h-3.5" />
+            <Smartphone className="w-3.5 h-3.5" />
+            Open Mobile App
           </button>
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section id="top" className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-16 sm:pt-16 sm:pb-20">
+      {/* Hero + Interactive Phone Showcase */}
+      <section id="top" className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-16 sm:pt-14 sm:pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-7 space-y-6">
+          {/* Left: Pitch + Bantay Speech */}
+          <div className="lg:col-span-6 space-y-6">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-semibold text-sky-300">
               <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              Philippine Road Safety &amp; Weather Companion
+              Mobile Web App • Installable on Phone
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
@@ -111,58 +79,20 @@ export function App() {
             </h1>
 
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
-              KalsadaWatch combines an interactive street map, traffic overlays, hourly rain-to-road
-              risk forecasts, and one-tap hazard pinning so drivers and motorcycle riders can dodge
-              slippery roads, hidden potholes, and flooding.
+              Built for your phone — check live road hazards, traffic corridors, hourly rain-to-road
+              slippery &amp; flood forecasts, and motorcycle/car routes in one tap.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <a
-                href="#showcase"
-                className="px-5 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold flex items-center gap-2 transition"
-              >
-                Try Interactive Map
-                <ArrowRight className="w-4 h-4" />
-              </a>
-              <button
-                type="button"
-                onClick={() => setViewMode('app')}
-                className="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white text-sm font-semibold cursor-pointer transition"
-              >
-                Open Fullscreen App
-              </button>
-            </div>
-
-            <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-800/80 max-w-md text-xs">
-              <div>
-                <div className="text-lg font-extrabold text-white font-mono-num">Now → +12h</div>
-                <div className="text-slate-400">Rain-to-road forecast</div>
-              </div>
-              <div>
-                <div className="text-lg font-extrabold text-white font-mono-num">4 Layers</div>
-                <div className="text-slate-400">Lubak, Madulas, Baha, Traffic</div>
-              </div>
-              <div>
-                <div className="text-lg font-extrabold text-white font-mono-num">Car &amp; Moto</div>
-                <div className="text-slate-400">Route hazard check</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Mascot Showcase Card */}
-          <div className="lg:col-span-5 flex flex-col items-center">
-            <div className="relative w-full max-w-sm rounded-3xl bg-slate-900/90 border border-slate-800 p-6 shadow-2xl">
-              <div className="flex justify-center">
-                <img
-                  src="./mascot.jpg"
-                  alt="Bantay, the KalsadaWatch road safety mascot"
-                  className="w-64 h-64 sm:w-72 sm:h-72 object-cover rounded-2xl mascot-float"
-                />
-              </div>
-
-              <div className="mt-4 rounded-2xl bg-slate-950 border border-slate-800 p-4 space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-amber-400">Bantay • Your Road Buddy</span>
+            {/* Mascot Quick Quote Card */}
+            <div className="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex items-center gap-4 max-w-lg">
+              <img
+                src="./mascot.jpg"
+                alt="Bantay, the KalsadaWatch road safety mascot"
+                className="w-16 h-16 rounded-2xl object-cover border border-slate-700 shrink-0 mascot-float"
+              />
+              <div className="space-y-1 min-w-0">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-bold text-amber-400">Bantay • Road Buddy</span>
                   <span className="font-mono-num text-slate-400">
                     {heroWeather.slot ? `${heroWeather.slot.tempC}°C • ${heroWeather.area}` : heroWeather.area}
                   </span>
@@ -170,106 +100,105 @@ export function App() {
                 <p className="text-xs text-slate-200 leading-relaxed">
                   “
                   {heroWeather.slot?.mascotQuote ??
-                    'Kamusta! Check the live map below — I will warn you if rain is about to make the road madulas!'}
+                    'Try the live phone app right here — tap any pin or switch tabs below!'}
                   ”
                 </p>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Interactive App Showcase Section */}
-      <section id="showcase" className="border-y border-slate-800/80 bg-slate-950/60 py-14 sm:py-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="space-y-1.5">
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                Interactive App Showcase
-              </h2>
-              <p className="text-sm text-slate-400 max-w-2xl">
-                Try KalsadaWatch live right here — explore traffic corridors, click any road pin, scrub
-                the hourly weather forecast, check a route, or tap{' '}
-                <strong className="text-slate-200">Pin Hazard</strong> to report a new spot.
-              </p>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => setViewMode('app')}
+                className="px-5 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold flex items-center gap-2 cursor-pointer transition"
+              >
+                Launch Fullscreen Mobile App
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <a
+                href="#features"
+                className="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white text-sm font-semibold transition"
+              >
+                Explore Features
+              </a>
             </div>
-            <button
-              type="button"
-              onClick={() => setViewMode('app')}
-              className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-sky-300 cursor-pointer transition"
-            >
-              Launch Fullscreen Mode →
-            </button>
           </div>
 
-          <div className="rounded-3xl bg-[#0b1120] border border-slate-800 p-3 sm:p-5 shadow-2xl">
-            <InteractiveApp
-              compact
-              onExpandFullscreen={() => setViewMode('app')}
-              onWeatherChange={(slot, area) => setHeroWeather({ slot, area })}
-            />
+          {/* Right: Interactive Mobile Phone Frame Showcase */}
+          <div id="showcase" className="lg:col-span-6 flex justify-center">
+            <div className="w-full max-w-[390px] rounded-[40px] bg-slate-900 p-2.5 border-[4px] border-slate-700 shadow-2xl shadow-sky-950/50">
+              {/* Phone Notch */}
+              <div className="w-24 h-4 bg-slate-950 rounded-b-2xl mx-auto mb-1.5" />
+              <InteractiveApp
+                embeddedPhone
+                onExpandFullscreen={() => setViewMode('app')}
+                onWeatherChange={(slot, area) => setHeroWeather({ slot, area })}
+              />
+            </div>
           </div>
         </div>
       </section>
 
       {/* Features Grid */}
-      <section id="features" className="max-w-6xl mx-auto px-4 sm:px-6 py-16 space-y-8">
-        <div className="max-w-2xl space-y-2">
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-            Built for real Philippine roads
-          </h2>
-          <p className="text-sm text-slate-400">
-            Weather forecasts are only half the story — KalsadaWatch translates rain, wind, and traffic
-            directly into riding and driving safety.
-          </p>
-        </div>
+      <section id="features" className="border-t border-slate-800/80 bg-slate-950/50 py-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+          <div className="max-w-2xl space-y-2">
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+              Designed for one-handed phone use
+            </h2>
+            <p className="text-sm text-slate-400">
+              Bottom tab navigation, large touch buttons, and instant hazard pinning—install it right to
+              your phone home screen via your browser menu.
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[
-            {
-              icon: CloudRain,
-              color: 'text-sky-400',
-              title: 'Weather-to-Road Risk',
-              desc: 'Scrub Now to +12h to see how incoming rain affects Slippery (Madulas) and Flood (Baha) risk before you leave.',
-            },
-            {
-              icon: ShieldAlert,
-              color: 'text-amber-400',
-              title: 'Lubak & Hazard Pinning',
-              desc: 'Tap anywhere on the map to pin potholes, slippery spots, flooding, or traffic with automatic street-name lookup.',
-            },
-            {
-              icon: Navigation,
-              color: 'text-emerald-400',
-              title: 'Car & Motorcycle Routes',
-              desc: 'Preview travel time, distance, and how many active road hazards sit along your chosen route.',
-            },
-            {
-              icon: Waves,
-              color: 'text-blue-400',
-              title: 'Traffic & Night Map Modes',
-              desc: 'Toggle weather-reactive traffic corridors and switch cleanly between Day Map and Night Map.',
-            },
-          ].map((f) => {
-            const Icon = f.icon;
-            return (
-              <div
-                key={f.title}
-                className="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 space-y-3"
-              >
-                <div className="w-10 h-10 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center">
-                  <Icon className={`w-5 h-5 ${f.color}`} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              {
+                icon: CloudRain,
+                color: 'text-sky-400',
+                title: 'Weather-to-Road Risk',
+                desc: 'Scrub Now to +12h inside the Bantay tab to see Slippery (Madulas) and Flood (Baha) risk before leaving.',
+              },
+              {
+                icon: ShieldAlert,
+                color: 'text-amber-400',
+                title: 'One-Tap Hazard Pinning',
+                desc: 'Tap Pin Hazard on the map to report lubak, madulas, baha, or traffic with automatic street lookup.',
+              },
+              {
+                icon: Navigation,
+                color: 'text-emerald-400',
+                title: 'Car & Motorcycle Routes',
+                desc: 'Check ETA, distance, and active hazards along your route before starting your ride.',
+              },
+              {
+                icon: Waves,
+                color: 'text-blue-400',
+                title: 'Traffic & Night Map',
+                desc: 'Toggle weather-reactive traffic corridors and switch cleanly between Day Map and Night Map.',
+              },
+            ].map((f) => {
+              const Icon = f.icon;
+              return (
+                <div
+                  key={f.title}
+                  className="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 space-y-3"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center">
+                    <Icon className={`w-5 h-5 ${f.color}`} />
+                  </div>
+                  <h3 className="text-sm font-bold text-white">{f.title}</h3>
+                  <p className="text-xs text-slate-400 leading-relaxed">{f.desc}</p>
                 </div>
-                <h3 className="text-sm font-bold text-white">{f.title}</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">{f.desc}</p>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      {/* Meet Bantay Mascot Section */}
-      <section id="mascot" className="border-t border-slate-800/80 bg-slate-900/40 py-14">
+      {/* Meet Bantay Section */}
+      <section id="mascot" className="border-t border-slate-800/80 py-14">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           <div className="md:col-span-4 flex justify-center">
             <img
@@ -279,21 +208,21 @@ export function App() {
             />
           </div>
           <div className="md:col-span-8 space-y-4">
-            <h2 className="text-2xl font-extrabold text-white">Meet Bantay — Your Road Safety Buddy</h2>
+            <h2 className="text-2xl font-extrabold text-white">Meet Bantay — Your Mobile Road Buddy</h2>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Instead of making you decode raw millimeter rainfall charts, Bantay watches the hourly
-              forecast and gives quick, practical reminders tailored for drivers and motorcycle riders:
+              Bantay turns hourly rainfall and wind forecasts into clear, quick reminders for drivers
+              and motorcycle riders on the go:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+              <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
                 <div className="font-bold text-emerald-400">Clear &amp; Dry</div>
                 <p className="text-slate-400">“Smooth ride ahead! Watch out for known lubak pins.”</p>
               </div>
-              <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+              <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
                 <div className="font-bold text-amber-400">Light Rain / Madulas</div>
                 <p className="text-slate-400">“First 15 mins of rain lift road oil — easy on the brakes.”</p>
               </div>
-              <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+              <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
                 <div className="font-bold text-red-400">Heavy Storm / Baha</div>
                 <p className="text-slate-400">“High baha risk! Puddles can hide deep potholes.”</p>
               </div>
@@ -305,7 +234,7 @@ export function App() {
       <footer className="border-t border-slate-800/80 py-6 px-4 text-center text-xs text-slate-500">
         <div className="flex items-center justify-center gap-2">
           <MapPin className="w-3.5 h-3.5 text-sky-400" />
-          KalsadaWatch — Real-time road hazards, traffic, and hourly weather-to-road risk companion.
+          KalsadaWatch — Mobile Road Hazard &amp; Weather Web App
         </div>
       </footer>
     </div>
