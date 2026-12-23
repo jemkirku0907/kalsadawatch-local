@@ -54,6 +54,7 @@ export function InteractiveApp({
   const [activeTab, setActiveTab] = useState<MobileTab>('map');
   const [showTraffic, setShowTraffic] = useState(true);
   const [darkMap, setDarkMap] = useState(false);
+  const [is3D, setIs3D] = useState(true);
 
   const [weatherSlots, setWeatherSlots] = useState<WeatherSlot[]>([]);
   const [weatherIdx, setWeatherIdx] = useState(0);
@@ -398,6 +399,16 @@ export function InteractiveApp({
               >
                 {darkMap ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
               </button>
+              <button
+                type="button"
+                onClick={() => setIs3D((v) => !v)}
+                aria-label="Toggle 3D buildings and tilt"
+                className={`w-10 h-10 flex items-center justify-center text-[11px] font-bold hover:bg-black/[0.04] cursor-pointer ${
+                  is3D ? 'text-[#007AFF]' : 'text-[#8E8E93]'
+                }`}
+              >
+                {is3D ? '3D' : '2D'}
+              </button>
             </div>
 
             {/* Full-bleed Map */}
@@ -409,6 +420,7 @@ export function InteractiveApp({
                 pickMode={pickMode}
                 showTraffic={showTraffic}
                 darkMap={darkMap}
+                is3D={is3D}
                 rainMm={currentSlot?.rainMm ?? 0}
                 route={routeInfo}
                 onSelectHazard={(h) => setSelectedHazard(h)}
