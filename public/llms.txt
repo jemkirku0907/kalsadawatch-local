@@ -1,0 +1,12 @@
+# KalsadaWatch
+
+> Interactive Philippine road condition, traffic, pothole (lubak), slippery road (madulas), flood (baha), and hourly weather forecast web app featuring Bantay, the road safety mascot.
+
+## Canonical URL
+- https://kalsadawatch-local.vercel.app/
+
+## Core Features
+- Interactive OpenStreetMap with traffic corridor overlay and dark/light map modes
+- Hourly weather-to-road risk forecast (Now to +12h) with 0-100 Safety Score, Slippery (Madulas), and Flood (Baha) levels
+- Car and Motorcycle route checker with distance, ETA, and nearby hazard counts
+- One-tap hazard pinning for Lubak, Madulas, Baha, and Traffic with automatic street-name lookup

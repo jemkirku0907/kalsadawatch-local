@@ -3,23 +3,99 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>KalsadaWatch — Road Hazard, Traffic &amp; Weather Companion App</title>
+    <title>KalsadaWatch — Live Road Conditions, Traffic, Lubak &amp; Weather Map</title>
     <meta
       name="description"
-      content="Check if roads are slippery (madulas), potholed (lubak), flooded (baha), or congested before you drive or ride. 100% local-first interactive map and weather forecast app."
+      content="Check real-time road conditions, slippery road risk (madulas), potholes (lubak), flood alerts (baha), traffic corridors, and hourly weather-to-road safety forecasts across the Philippines."
     />
     <meta name="theme-color" content="#0b1120" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://kalsadawatch-local.vercel.app/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="KalsadaWatch" />
+    <meta property="og:locale" content="en_PH" />
+    <meta property="og:url" content="https://kalsadawatch-local.vercel.app/" />
+    <meta property="og:title" content="KalsadaWatch — Live Road Conditions, Traffic, Lubak &amp; Weather Map" />
+    <meta
+      property="og:description"
+      content="Interactive Philippine road hazard &amp; weather companion app with Bantay mascot, hourly slippery/flood forecasts, route checks, and lubak pinning."
+    />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="KalsadaWatch — Road Hazard &amp; Weather Companion App" />
+    <meta
+      name="twitter:description"
+      content="See if roads are madulas, lubak, flooded, or congested before you drive or ride."
+    />
+
+    <!-- Favicon -->
     <link
       rel="icon"
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230ea5e9'/%3E%3Cpath d='M22 50L28 14h8l6 36h-7l-1.5-10h-3L29 50h-7zm9-17h2l-1-9-1 9z' fill='%230b1120'/%3E%3C/svg%3E"
     />
+
+    <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Schema.org JSON-LD -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "KalsadaWatch",
+            "url": "https://kalsadawatch-local.vercel.app/",
+            "applicationCategory": "NavigationApplication",
+            "operatingSystem": "Web",
+            "inLanguage": "en-PH",
+            "description": "Interactive road condition and weather forecast web app for checking slippery road risk (madulas), potholes (lubak), flood alerts (baha), traffic corridors, and car/motorcycle routes.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "PHP"
+            },
+            "featureList": [
+              "Interactive OpenStreetMap with traffic corridor overlay",
+              "Hourly weather-to-road slippery and flood risk forecast (Now to +12h)",
+              "Car and motorcycle route safety check with hazard count",
+              "Community pothole (lubak), slippery road, and flood pinning",
+              "Bantay road-safety mascot with live weather advisories"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How does KalsadaWatch calculate slippery (madulas) and flood (baha) risk?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "KalsadaWatch uses live and 12-hour hourly precipitation, rainfall intensity (mm), wind speed, and storm conditions to calculate a 0-100 Road Safety Score and flag slippery or flood-prone conditions."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can drivers and motorcycle riders pin potholes (lubak) and road hazards?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Tap Pin Hazard and click anywhere on the map to record a pothole (lubak), slippery surface (madulas), flood (baha), or heavy traffic spot with automatic street-name lookup."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body class="bg-[#0b1120] text-slate-100 antialiased">
     <div id="root"></div>

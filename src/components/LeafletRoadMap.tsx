@@ -12,11 +12,75 @@ export const HAZARD_META: Record<
   flood: { label: 'Flood (Baha)', shortLabel: 'Baha', bg: '#1d4ed8', glyph: 'B' },
 };
 
+// Major Metro Manila traffic corridors for the Traffic Overlay toggle
+const TRAFFIC_CORRIDORS: { name: string; baseLevel: 'smooth' | 'moderate' | 'heavy'; coords: [number, number][] }[] = [
+  {
+    name: 'EDSA (Quezon Ave to Makati)',
+    baseLevel: 'heavy',
+    coords: [
+      [14.6421, 121.0384],
+      [14.6215, 121.0528],
+      [14.5882, 121.0566],
+      [14.5675, 121.0456],
+      [14.5504, 121.0281],
+    ],
+  },
+  {
+    name: 'C-5 Corridor (Katipunan to BGC)',
+    baseLevel: 'moderate',
+    coords: [
+      [14.6358, 121.0744],
+      [14.6022, 121.0785],
+      [14.5658, 121.0695],
+      [14.5442, 121.0571],
+    ],
+  },
+  {
+    name: 'España Blvd',
+    baseLevel: 'moderate',
+    coords: [
+      [14.6041, 120.9866],
+      [14.6114, 120.9905],
+      [14.6184, 121.0005],
+    ],
+  },
+  {
+    name: 'Ortigas Ave',
+    baseLevel: 'heavy',
+    coords: [
+      [14.6016, 121.0327],
+      [14.5896, 121.0572],
+      [14.5879, 121.0802],
+    ],
+  },
+  {
+    name: 'Commonwealth Ave',
+    baseLevel: 'smooth',
+    coords: [
+      [14.6512, 121.0498],
+      [14.6712, 121.0734],
+      [14.6962, 121.0858],
+    ],
+  },
+  {
+    name: 'Roxas Blvd',
+    baseLevel: 'smooth',
+    coords: [
+      [14.5832, 120.9781],
+      [14.5546, 120.9886],
+      [14.5349, 120.9912],
+    ],
+  },
+];
+
 interface LeafletRoadMapProps {
   center: LatLng;
   hazards: LocalHazard[];
   selectedId: string | null;
   pickMode: boolean;
+  showTraffic: boolean;
+  darkMap: boolean;
+  rainMm: number;
   route: RouteInfo | null;
   onSelectHazard: (h: LocalHazard) => void;
   onMapClick: (pos: LatLng) => void;
@@ -27,6 +91,9 @@ export function LeafletRoadMap({
   hazards,
   selectedId,
   pickMode,
+  showTraffic,
+  darkMap,
+  rainMm,
   route,
   onSelectHazard,
   onMapClick,
@@ -34,11 +101,12 @@ export function LeafletRoadMap({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
+  const trafficLayerRef = useRef<L.LayerGroup | null>(null);
   const routeLayerRef = useRef<L.Polyline | null>(null);
   const onMapClickRef = useRef(onMapClick);
   onMapClickRef.current = onMapClick;
 
-  // Initialize Leaflet map once
+  // Initialize Leaflet map once using 100% free OpenStreetMap tiles (zero API keys)
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
     const map = L.map(containerRef.current, {
@@ -47,11 +115,12 @@ export function LeafletRoadMap({
       zoomControl: true,
     });
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19,
     }).addTo(map);
 
+    trafficLayerRef.current = L.layerGroup().addTo(map);
     markersLayerRef.current = L.layerGroup().addTo(map);
 
     map.on('click', (e: L.LeafletMouseEvent) => {
@@ -73,6 +142,35 @@ export function LeafletRoadMap({
     map.flyTo([center.lat, center.lng], Math.max(map.getZoom(), 13), { duration: 0.6 });
   }, [center.lat, center.lng]);
 
+  // Render traffic corridors overlay (dynamically reacts to rain forecast)
+  useEffect(() => {
+    const layer = trafficLayerRef.current;
+    if (!layer) return;
+    layer.clearLayers();
+    if (!showTraffic) return;
+
+    TRAFFIC_CORRIDORS.forEach((c) => {
+      let level = c.baseLevel;
+      if (rainMm >= 8) {
+        level = 'heavy';
+      } else if (rainMm >= 2 && level === 'smooth') {
+        level = 'moderate';
+      }
+
+      const color = level === 'heavy' ? '#ef4444' : level === 'moderate' ? '#f59e0b' : '#10b981';
+      const label = level === 'heavy' ? 'Heavy Traffic' : level === 'moderate' ? 'Moderate Traffic' : 'Smooth Flow';
+
+      const line = L.polyline(c.coords, {
+        color,
+        weight: 6,
+        opacity: 0.78,
+        lineCap: 'round',
+      });
+      line.bindTooltip(`${c.name} — ${label}`, { sticky: true });
+      line.addTo(layer);
+    });
+  }, [showTraffic, rainMm]);
+
   // Render hazard markers
   useEffect(() => {
     const layer = markersLayerRef.current;
@@ -90,7 +188,7 @@ export function LeafletRoadMap({
           width:${size}px;height:${size}px;border-radius:9999px;
           background:${meta.bg};color:#fff;font-weight:800;font-size:12px;
           display:flex;align-items:center;justify-content:center;
-          border:${isSelected ? '3px solid #fff' : '2px solid rgba(255,255,255,0.85)'};
+          border:${isSelected ? '3px solid #fff' : '2px solid rgba(255,255,255,0.9)'};
           box-shadow:0 4px 12px rgba(0,0,0,0.45);cursor:pointer;
         ">${meta.glyph}</div>`,
         iconSize: [size, size],
@@ -115,7 +213,7 @@ export function LeafletRoadMap({
       const poly = L.polyline(route.coordinates, {
         color: '#0ea5e9',
         weight: 6,
-        opacity: 0.92,
+        opacity: 0.95,
       }).addTo(map);
       routeLayerRef.current = poly;
       map.fitBounds(poly.getBounds(), { padding: [45, 45] });
@@ -124,9 +222,9 @@ export function LeafletRoadMap({
 
   return (
     <div
-      className={`relative w-full h-full min-h-[380px] rounded-2xl overflow-hidden border transition-shadow ${
-        pickMode ? 'border-sky-400 ring-2 ring-sky-400/50' : 'border-slate-800'
-      }`}
+      className={`relative w-full h-full min-h-[400px] rounded-2xl overflow-hidden border transition-shadow ${
+        darkMap ? 'osm-dark-tiles' : ''
+      } ${pickMode ? 'border-sky-400 ring-2 ring-sky-400/50' : 'border-slate-800'}`}
     >
       {pickMode && (
         <div
@@ -137,7 +235,7 @@ export function LeafletRoadMap({
           Tap anywhere on the map to pin a road hazard
         </div>
       )}
-      <div ref={containerRef} className="w-full h-full min-h-[380px]" />
+      <div ref={containerRef} className="w-full h-full min-h-[400px]" />
     </div>
   );
 }

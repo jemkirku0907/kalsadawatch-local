@@ -19,6 +19,7 @@ body,
   font-family: var(--font-sans);
   background-color: #0b1120;
   color: #f1f5f9;
+  overflow-x: hidden;
 }
 
 .font-mono-num {
@@ -35,7 +36,6 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
-/* Dark-friendly Leaflet popup polish */
 .leaflet-popup-content-wrapper {
   border-radius: 14px !important;
   box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.45) !important;
@@ -44,6 +44,23 @@ select:focus-visible {
 .leaflet-container {
   font-family: var(--font-sans);
   background: #0f172a;
+}
+
+/* Clean dark-mode filter for free OpenStreetMap tiles (zero API keys needed) */
+.osm-dark-tiles .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) saturate(85%);
+}
+
+.panel-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.panel-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.panel-scroll::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 9999px;
 }
 
 @keyframes floatSlow {

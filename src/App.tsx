@@ -4,12 +4,11 @@ import {
   ArrowRight,
   CloudRain,
   Compass,
-  HardDrive,
   MapPin,
   Navigation,
   ShieldAlert,
   Sparkles,
-  Terminal,
+  Waves,
 } from 'lucide-react';
 import { InteractiveApp } from './components/InteractiveApp';
 import type { WeatherSlot } from './types';
@@ -33,17 +32,17 @@ export function App() {
                 className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-slate-500 text-xs font-semibold text-slate-200 flex items-center gap-1.5 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                Showcase
+                Back to Showcase
               </button>
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-sky-500 text-slate-950 flex items-center justify-center">
                   <Compass className="w-4 h-4" />
                 </div>
-                <span className="font-extrabold text-sm sm:text-base text-white">KalsadaWatch App</span>
+                <span className="font-extrabold text-sm sm:text-base text-white">KalsadaWatch</span>
               </div>
             </div>
             <span className="text-xs text-slate-400 hidden sm:inline">
-              100% Local on Device • Saved in Browser Storage
+              Live Road Hazards, Traffic &amp; Weather Map
             </span>
           </div>
         </header>
@@ -57,8 +56,15 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#0b1120] text-slate-100 flex flex-col">
+      <a
+        href="#showcase"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[900] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-sky-500 focus:text-slate-950 focus:font-bold focus:text-xs"
+      >
+        Skip to interactive map
+      </a>
+
       {/* Navbar */}
-      <header className="sticky top-0 z-[700] border-b border-slate-800/80 bg-[#0b1120]/90 backdrop-blur">
+      <header className="sticky top-0 z-[700] border-b border-slate-800/80 bg-[#0b1120]/95 backdrop-blur">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
           <a href="#top" className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-sky-500 text-slate-950 flex items-center justify-center">
@@ -67,7 +73,7 @@ export function App() {
             <span className="text-base font-extrabold tracking-tight text-white">KalsadaWatch</span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-300">
+          <nav aria-label="Main navigation" className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-300">
             <a href="#showcase" className="hover:text-white transition">
               Live Showcase
             </a>
@@ -77,9 +83,6 @@ export function App() {
             <a href="#mascot" className="hover:text-white transition">
               Meet Bantay
             </a>
-            <a href="#run-local" className="hover:text-white transition">
-              Run Locally
-            </a>
           </nav>
 
           <button
@@ -87,7 +90,7 @@ export function App() {
             onClick={() => setViewMode('app')}
             className="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"
           >
-            Launch App
+            Launch Full App
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -99,7 +102,7 @@ export function App() {
           <div className="lg:col-span-7 space-y-6">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-semibold text-sky-300">
               <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              100% Local-First Road &amp; Weather App — Zero API Keys Needed
+              Philippine Road Safety &amp; Weather Companion
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
@@ -108,9 +111,9 @@ export function App() {
             </h1>
 
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
-              KalsadaWatch combines an interactive street map, hourly rain-to-road risk forecasts, and
-              device-saved hazard pins so drivers and motorcycle riders can dodge slippery roads, hidden
-              potholes, and flooding.
+              KalsadaWatch combines an interactive street map, traffic overlays, hourly rain-to-road
+              risk forecasts, and one-tap hazard pinning so drivers and motorcycle riders can dodge
+              slippery roads, hidden potholes, and flooding.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -118,7 +121,7 @@ export function App() {
                 href="#showcase"
                 className="px-5 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold flex items-center gap-2 transition"
               >
-                Try Interactive Showcase
+                Try Interactive Map
                 <ArrowRight className="w-4 h-4" />
               </a>
               <button
@@ -140,8 +143,8 @@ export function App() {
                 <div className="text-slate-400">Lubak, Madulas, Baha, Traffic</div>
               </div>
               <div>
-                <div className="text-lg font-extrabold text-white font-mono-num">Local</div>
-                <div className="text-slate-400">Runs right on your PC</div>
+                <div className="text-lg font-extrabold text-white font-mono-num">Car &amp; Moto</div>
+                <div className="text-slate-400">Route hazard check</div>
               </div>
             </div>
           </div>
@@ -185,9 +188,9 @@ export function App() {
                 Interactive App Showcase
               </h2>
               <p className="text-sm text-slate-400 max-w-2xl">
-                Try KalsadaWatch live right here — click any road pin, scrub the hourly weather forecast,
-                check a car or motorcycle route, or tap <strong className="text-slate-200">Pin Hazard</strong> to
-                save a new report straight to your device.
+                Try KalsadaWatch live right here — explore traffic corridors, click any road pin, scrub
+                the hourly weather forecast, check a route, or tap{' '}
+                <strong className="text-slate-200">Pin Hazard</strong> to report a new spot.
               </p>
             </div>
             <button
@@ -216,8 +219,8 @@ export function App() {
             Built for real Philippine roads
           </h2>
           <p className="text-sm text-slate-400">
-            Weather forecasts are only half the story — KalsadaWatch translates rain and wind directly
-            into riding and driving safety.
+            Weather forecasts are only half the story — KalsadaWatch translates rain, wind, and traffic
+            directly into riding and driving safety.
           </p>
         </div>
 
@@ -232,7 +235,7 @@ export function App() {
             {
               icon: ShieldAlert,
               color: 'text-amber-400',
-              title: 'Lubak & Baha Pinning',
+              title: 'Lubak & Hazard Pinning',
               desc: 'Tap anywhere on the map to pin potholes, slippery spots, flooding, or traffic with automatic street-name lookup.',
             },
             {
@@ -242,10 +245,10 @@ export function App() {
               desc: 'Preview travel time, distance, and how many active road hazards sit along your chosen route.',
             },
             {
-              icon: HardDrive,
+              icon: Waves,
               color: 'text-blue-400',
-              title: '100% Local on Your Device',
-              desc: 'No cloud lock-in, no Firebase required, and zero paid API keys. Your pins stay stored locally in your browser.',
+              title: 'Traffic & Night Map Modes',
+              desc: 'Toggle weather-reactive traffic corridors and switch cleanly between Day Map and Night Map.',
             },
           ].map((f) => {
             const Icon = f.icon;
@@ -299,32 +302,10 @@ export function App() {
         </div>
       </section>
 
-      {/* Run Locally Section */}
-      <section id="run-local" className="max-w-6xl mx-auto px-4 sm:px-6 py-14">
-        <div className="rounded-3xl bg-slate-900 border border-slate-800 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-xl">
-            <div className="flex items-center gap-2 text-xs font-bold text-sky-400 uppercase tracking-wider">
-              <Terminal className="w-4 h-4" />
-              Run on Your Own Device
-            </div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-white">
-              Clone, install, and run locally in seconds
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-400">
-              No environment variables or cloud setup needed. Works right out of the box with Node.js.
-            </p>
-          </div>
-          <pre className="w-full md:w-auto px-4 py-3.5 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-sky-300 font-mono-num overflow-x-auto">
-{`npm install
-npm run dev`}
-          </pre>
-        </div>
-      </section>
-
       <footer className="border-t border-slate-800/80 py-6 px-4 text-center text-xs text-slate-500">
         <div className="flex items-center justify-center gap-2">
           <MapPin className="w-3.5 h-3.5 text-sky-400" />
-          KalsadaWatch — Local-first road hazard &amp; weather companion app.
+          KalsadaWatch — Real-time road hazards, traffic, and hourly weather-to-road risk companion.
         </div>
       </footer>
     </div>

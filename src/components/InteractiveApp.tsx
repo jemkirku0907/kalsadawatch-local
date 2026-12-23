@@ -5,13 +5,16 @@ import {
   CheckCircle2,
   CloudRain,
   Droplets,
+  HelpCircle,
   MapPin,
   Maximize2,
+  Moon,
   Navigation,
   Plus,
   Search,
   ShieldAlert,
   ShieldCheck,
+  Sun,
   Thermometer,
   ThumbsUp,
   Trash2,
@@ -23,6 +26,7 @@ import {
   DEFAULT_CENTER,
   fetchLocalRoute,
   fetchOpenMeteoForecast,
+  haversineMeters,
   loadLocalHazards,
   reverseGeocodeNominatim,
   saveLocalHazards,
@@ -37,13 +41,17 @@ interface InteractiveAppProps {
   onWeatherChange?: (slot: WeatherSlot | null, area: string) => void;
 }
 
+type DrawerTab = 'reports' | 'route' | 'guide';
+
 export function InteractiveApp({ compact = false, onExpandFullscreen, onWeatherChange }: InteractiveAppProps) {
   const [center, setCenter] = useState<LatLng>(DEFAULT_CENTER);
   const [areaLabel, setAreaLabel] = useState('Metro Manila');
   const [hazards, setHazards] = useState<LocalHazard[]>(() => loadLocalHazards());
   const [filterType, setFilterType] = useState<'all' | HazardType>('all');
   const [selectedHazard, setSelectedHazard] = useState<LocalHazard | null>(null);
-  const [activeTab, setActiveTab] = useState<'reports' | 'route'>('reports');
+  const [activeTab, setActiveTab] = useState<DrawerTab>('reports');
+  const [showTraffic, setShowTraffic] = useState(true);
+  const [darkMap, setDarkMap] = useState(false);
 
   // Weather
   const [weatherSlots, setWeatherSlots] = useState<WeatherSlot[]>([]);
@@ -84,7 +92,7 @@ export function InteractiveApp({ compact = false, onExpandFullscreen, onWeatherC
         setNotice(null);
       })
       .catch(() => {
-        if (active) setNotice('Live weather is offline — showing interactive map & local reports.');
+        if (active) setNotice('Live weather is temporarily unavailable — interactive map & reports remain active.');
       })
       .finally(() => {
         if (active) setWeatherLoading(false);
@@ -104,6 +112,10 @@ export function InteractiveApp({ compact = false, onExpandFullscreen, onWeatherC
     if (filterType === 'all') return hazards;
     return hazards.filter((h) => h.type === filterType);
   }, [hazards, filterType]);
+
+  const nearbyCount = useMemo(() => {
+    return hazards.filter((h) => haversineMeters(center, { lat: h.lat, lng: h.lng }) <= 5000).length;
+  }, [hazards, center]);
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -169,7 +181,7 @@ export function InteractiveApp({ compact = false, onExpandFullscreen, onWeatherC
       ...data,
       confirmations: 1,
       confirmedByMe: true,
-      reportedBy: 'You (Local)',
+      reportedBy: 'You',
       createdAt: new Date().toISOString(),
     };
     setHazards((prev) => [newItem, ...prev]);
@@ -215,25 +227,25 @@ export function InteractiveApp({ compact = false, onExpandFullscreen, onWeatherC
   };
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-3.5 min-w-0">
       {notice && (
         <div
           role="alert"
-          className="px-3.5 py-2 rounded-xl bg-amber-950/60 border border-amber-500/40 text-amber-200 text-xs flex items-center justify-between gap-2"
+          className="px-3.5 py-2.5 rounded-xl bg-amber-950/60 border border-amber-500/40 text-amber-200 text-xs flex items-center justify-between gap-2"
         >
-          <span className="flex items-center gap-2">
+          <span className="flex items-center gap-2 min-w-0">
             <AlertTriangle className="w-4 h-4 shrink-0" />
-            {notice}
+            <span className="truncate">{notice}</span>
           </span>
-          <button type="button" onClick={() => setNotice(null)} className="underline cursor-pointer">
+          <button type="button" onClick={() => setNotice(null)} className="underline cursor-pointer shrink-0">
             Dismiss
           </button>
         </div>
       )}
 
       {/* Bantay Live Weather & Risk Strip */}
-      <div className="rounded-2xl bg-slate-900/95 border border-slate-800 p-3.5 sm:p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl bg-slate-900/95 border border-slate-800 p-3.5 sm:p-4 space-y-3 min-w-0">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <img
               src="./mascot.jpg"
@@ -244,17 +256,17 @@ export function InteractiveApp({ compact = false, onExpandFullscreen, onWeatherC
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-bold text-white truncate">{areaLabel}</span>
                 <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-sky-300 font-semibold">
-                  {weatherLoading ? 'Loading weather...' : currentSlot?.conditionText ?? 'Local Ready'}
+                  {weatherLoading ? 'Loading weather...' : currentSlot?.conditionText ?? 'Ready'}
                 </span>
               </div>
-              <p className="text-xs text-slate-300 mt-0.5 line-clamp-1">
+              <p className="text-xs text-slate-300 mt-0.5">
                 <strong className="text-amber-300">Bantay:</strong>{' '}
                 {currentSlot?.mascotQuote ?? 'Tap any road to check or pin lubak, madulas, or baha!'}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="flex items-center gap-1.5 flex-wrap shrink-0">
             {weatherSlots.map((slot, idx) => (
               <button
                 key={slot.label}
@@ -273,7 +285,7 @@ export function InteractiveApp({ compact = false, onExpandFullscreen, onWeatherC
               <button
                 type="button"
                 onClick={onExpandFullscreen}
-                className="ml-1 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer"
               >
                 <Maximize2 className="w-3.5 h-3.5 text-sky-400" />
                 Full App
@@ -284,9 +296,9 @@ export function InteractiveApp({ compact = false, onExpandFullscreen, onWeatherC
 
         {currentSlot && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
-            <div className="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 flex items-center justify-between">
-              <span className="text-slate-400 flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5" /> Safety
+            <div className="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2">
+              <span className="text-slate-400 flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" /> Safety
               </span>
               <span
                 className={`font-bold font-mono-num ${
@@ -300,9 +312,10 @@ export function InteractiveApp({ compact = false, onExpandFullscreen, onWeatherC
                 {currentSlot.safetyScore}/100
               </span>
             </div>
-            <div className="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 flex items-center justify-between">
-              <span className="text-slate-400 flex items-center gap-1">
-                <Droplets className="w-3.5 h-3.5 text-sky-400" /> Madulas
+
+            <div className="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2">
+              <span className="text-slate-400 flex items-center gap-1.5">
+                <Droplets className="w-3.5 h-3.5 text-sky-400 shrink-0" /> Madulas
               </span>
               <span
                 className={`font-bold ${
@@ -316,9 +329,10 @@ export function InteractiveApp({ compact = false, onExpandFullscreen, onWeatherC
                 {currentSlot.slipperyLevel}
               </span>
             </div>
-            <div className="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 flex items-center justify-between">
-              <span className="text-slate-400 flex items-center gap-1">
-                <Waves className="w-3.5 h-3.5 text-blue-400" /> Baha
+
+            <div className="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2">
+              <span className="text-slate-400 flex items-center gap-1.5">
+                <Waves className="w-3.5 h-3.5 text-blue-400 shrink-0" /> Baha
               </span>
               <span
                 className={`font-bold ${
@@ -332,7 +346,8 @@ export function InteractiveApp({ compact = false, onExpandFullscreen, onWeatherC
                 {currentSlot.floodLevel}
               </span>
             </div>
-            <div className="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 flex items-center justify-between font-mono-num text-slate-300">
+
+            <div className="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2 font-mono-num text-slate-300">
               <span className="inline-flex items-center gap-1">
                 <Thermometer className="w-3.5 h-3.5 text-amber-400" />
                 {currentSlot.tempC}°C
@@ -350,13 +365,13 @@ export function InteractiveApp({ compact = false, onExpandFullscreen, onWeatherC
         )}
       </div>
 
-      {/* Map + Side Drawer */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-        <div className="lg:col-span-8 flex flex-col gap-2.5">
-          {/* Search + Pin Controls */}
+      {/* Map + 3-Tab Utility Drawer */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 min-w-0">
+        <div className="lg:col-span-8 flex flex-col gap-2.5 min-w-0">
+          {/* Search + Controls Row */}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <form onSubmit={handleSearch} className="relative flex gap-1.5 flex-1 min-w-[210px] max-w-md">
-              <div className="relative flex-1">
+            <form onSubmit={handleSearch} className="relative flex gap-1.5 flex-1 min-w-[200px]">
+              <div className="relative flex-1 min-w-0">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="search"
@@ -369,7 +384,7 @@ export function InteractiveApp({ compact = false, onExpandFullscreen, onWeatherC
               <button
                 type="submit"
                 disabled={searching}
-                className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
+                className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer shrink-0"
               >
                 {searching ? '...' : 'Go'}
               </button>
@@ -393,7 +408,7 @@ export function InteractiveApp({ compact = false, onExpandFullscreen, onWeatherC
               )}
             </form>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 flex-wrap">
               <button
                 type="button"
                 onClick={handleLocateMe}
@@ -401,6 +416,15 @@ export function InteractiveApp({ compact = false, onExpandFullscreen, onWeatherC
               >
                 <MapPin className="w-3.5 h-3.5 text-sky-400" />
                 GPS
+              </button>
+              <button
+                type="button"
+                onClick={() => setDarkMap((v) => !v)}
+                title="Toggle Dark / Light Map"
+                className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-slate-500 text-xs font-semibold text-slate-200 flex items-center gap-1.5 cursor-pointer"
+              >
+                {darkMap ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-sky-400" />}
+                {darkMap ? 'Day Map' : 'Night Map'}
               </button>
               <button
                 type="button"
@@ -415,38 +439,55 @@ export function InteractiveApp({ compact = false, onExpandFullscreen, onWeatherC
             </div>
           </div>
 
-          {/* Filter Chips */}
-          <div className="flex flex-wrap gap-1.5">
-            {(
-              [
-                ['all', 'All'],
-                ['lubak', 'Lubak'],
-                ['slippery', 'Madulas'],
-                ['flood', 'Baha'],
-                ['traffic', 'Traffic'],
-              ] as const
-            ).map(([k, label]) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => setFilterType(k)}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ${
-                  filterType === k
-                    ? 'bg-sky-500 text-slate-950 border-sky-400'
-                    : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-600'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+          {/* Filter Chips + Live Traffic Toggle */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  ['all', 'All'],
+                  ['lubak', 'Lubak'],
+                  ['slippery', 'Madulas'],
+                  ['flood', 'Baha'],
+                  ['traffic', 'Traffic'],
+                ] as const
+              ).map(([k, label]) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setFilterType(k)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition ${
+                    filterType === k
+                      ? 'bg-sky-500 text-slate-950 border-sky-400'
+                      : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-600'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowTraffic((v) => !v)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition ${
+                showTraffic
+                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/50'
+                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-600'
+              }`}
+            >
+              Traffic Overlay: {showTraffic ? 'ON' : 'OFF'}
+            </button>
           </div>
 
-          <div className={compact ? 'h-[400px]' : 'h-[520px]'}>
+          <div className={compact ? 'h-[420px]' : 'h-[540px]'}>
             <LeafletRoadMap
               center={center}
               hazards={filteredHazards}
               selectedId={selectedHazard?.id ?? null}
               pickMode={pickMode}
+              showTraffic={showTraffic}
+              darkMap={darkMap}
+              rainMm={currentSlot?.rainMm ?? 0}
               route={routeInfo}
               onSelectHazard={(h) => {
                 setSelectedHazard(h);
@@ -457,34 +498,60 @@ export function InteractiveApp({ compact = false, onExpandFullscreen, onWeatherC
           </div>
         </div>
 
-        {/* Right Utility Panel */}
-        <div className="lg:col-span-4 rounded-2xl bg-slate-900/95 border border-slate-800 flex flex-col overflow-hidden">
-          <div className="grid grid-cols-2 border-b border-slate-800 bg-slate-950/60 p-1.5 gap-1">
+        {/* Right 3-Tab Utility Panel */}
+        <div className="lg:col-span-4 rounded-2xl bg-slate-900/95 border border-slate-800 flex flex-col overflow-hidden min-w-0">
+          <div className="grid grid-cols-3 border-b border-slate-800 bg-slate-950/60 p-1.5 gap-1">
             <button
               type="button"
               onClick={() => setActiveTab('reports')}
-              className={`py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`py-2 px-1.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1 cursor-pointer ${
                 activeTab === 'reports' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
-              Hazards ({filteredHazards.length})
+              <ShieldAlert className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span>Reports</span>
+              <span className="font-mono-num text-[10px] px-1.5 rounded-full bg-slate-900 text-slate-300">
+                {filteredHazards.length}
+              </span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('route')}
-              className={`py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`py-2 px-1.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1 cursor-pointer ${
                 activeTab === 'route' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <Navigation className="w-3.5 h-3.5 text-sky-400" />
-              Route Check
+              <Navigation className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+              <span>Route</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('guide')}
+              className={`py-2 px-1.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1 cursor-pointer ${
+                activeTab === 'guide' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <HelpCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <span>Guide</span>
             </button>
           </div>
 
-          <div className="p-3.5 flex-1 flex flex-col gap-3">
-            {activeTab === 'reports' ? (
+          <div className="p-3.5 flex-1 flex flex-col gap-3 min-w-0">
+            {activeTab === 'reports' && (
               <>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-slate-400">
+                    Within 5 km: <strong className="text-white font-mono-num">{nearbyCount}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPickMode(true)}
+                    className="text-sky-400 hover:text-sky-300 font-semibold cursor-pointer"
+                  >
+                    + Pin hazard
+                  </button>
+                </div>
+
                 {selectedHazard && (
                   <div className="p-3 rounded-xl bg-slate-950 border border-sky-500/40 space-y-2 text-xs">
                     <div className="flex items-center justify-between gap-2">
@@ -527,7 +594,7 @@ export function InteractiveApp({ compact = false, onExpandFullscreen, onWeatherC
                   </div>
                 )}
 
-                <div className="space-y-2 max-h-[310px] overflow-y-auto pr-1">
+                <div className="space-y-2 max-h-[340px] overflow-y-auto panel-scroll pr-1">
                   {filteredHazards.length === 0 ? (
                     <div className="p-5 rounded-xl bg-slate-950 border border-slate-800 text-center text-xs text-slate-400 space-y-1.5">
                       <CheckCircle2 className="w-6 h-6 text-emerald-400 mx-auto" />
@@ -560,7 +627,9 @@ export function InteractiveApp({ compact = false, onExpandFullscreen, onWeatherC
                             </span>
                           </div>
                           <div className="flex items-center justify-between text-[11px] text-slate-400">
-                            <span>{h.severity === 'severe' ? 'Severe' : 'Moderate'}</span>
+                            <span className={h.severity === 'severe' ? 'text-red-400 font-semibold' : ''}>
+                              {h.severity === 'severe' ? 'Severe Risk' : 'Moderate'}
+                            </span>
                             <span className="font-mono-num">{h.confirmations} confirms</span>
                           </div>
                         </button>
@@ -569,7 +638,9 @@ export function InteractiveApp({ compact = false, onExpandFullscreen, onWeatherC
                   )}
                 </div>
               </>
-            ) : (
+            )}
+
+            {activeTab === 'route' && (
               <div className="space-y-3 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-slate-300">Vehicle Mode</span>
@@ -627,13 +698,39 @@ export function InteractiveApp({ compact = false, onExpandFullscreen, onWeatherC
                       </span>
                       <span className="text-slate-400 font-mono-num">{routeInfo.distanceKm} km</span>
                     </div>
-                    <p className="text-slate-300">
+                    <p className="text-slate-300 leading-relaxed">
                       {routeInfo.nearbyHazards > 0
                         ? `${routeInfo.nearbyHazards} reported road hazard(s) near this route — ride with extra caution.`
                         : 'No reported hazards along this route right now.'}
                     </p>
                   </div>
                 )}
+              </div>
+            )}
+
+            {activeTab === 'guide' && (
+              <div className="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  Road Safety &amp; Scoring Guide
+                </h3>
+                <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                  <div className="font-bold text-white">Slippery (Madulas) Index</div>
+                  <p className="text-slate-400">
+                    Computed from hourly rainfall intensity (mm), precipitation probability, and storm risk. The first 15 minutes of rain lift road oil and make painted lanes and steel joints extra slick.
+                  </p>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                  <div className="font-bold text-white">Hidden Potholes (Lubak) &amp; Baha</div>
+                  <p className="text-slate-400">
+                    Standing water hides deep potholes from motorcycles and sedans. Scrub Now → +12h before leaving to beat heavy downpours.
+                  </p>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                  <div className="font-bold text-white">Traffic Overlay Legend</div>
+                  <p className="text-slate-400">
+                    Green = Smooth flow • Amber = Moderate congestion • Red = Heavy traffic (automatically adjusts when heavy rain is forecasted).
+                  </p>
+                </div>
               </div>
             )}
           </div>
