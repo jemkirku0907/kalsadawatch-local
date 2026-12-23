@@ -151,7 +151,7 @@ export function App() {
             <div className="relative w-full max-w-sm rounded-3xl bg-slate-900/90 border border-slate-800 p-6 shadow-2xl">
               <div className="flex justify-center">
                 <img
-                  src="/mascot.jpg"
+                  src="./mascot.jpg"
                   alt="Bantay, the KalsadaWatch road safety mascot"
                   className="w-64 h-64 sm:w-72 sm:h-72 object-cover rounded-2xl mascot-float"
                 />
@@ -270,7 +270,7 @@ export function App() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           <div className="md:col-span-4 flex justify-center">
             <img
-              src="/mascot.jpg"
+              src="./mascot.jpg"
               alt="Bantay mascot close-up"
               className="w-52 h-52 rounded-3xl object-cover border border-slate-700 shadow-xl"
             />

@@ -236,7 +236,7 @@ export function InteractiveApp({ compact = false, onExpandFullscreen, onWeatherC
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <img
-              src="/mascot.jpg"
+              src="./mascot.jpg"
               alt="Bantay, the KalsadaWatch mascot"
               className="w-12 h-12 rounded-xl object-cover border border-slate-700 shrink-0"
             />
