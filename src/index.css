@@ -2,12 +2,14 @@
 @import "leaflet/dist/leaflet.css";
 
 :root {
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-apple: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
 }
 
 html {
   scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 html,
@@ -16,14 +18,13 @@ body,
   min-height: 100%;
   margin: 0;
   padding: 0;
-  font-family: var(--font-sans);
-  background-color: #0b1120;
-  color: #f1f5f9;
+  font-family: var(--font-apple);
+  background-color: #ffffff;
+  color: #1d1d1f;
   overflow-x: hidden;
 }
 
-.font-mono-num {
-  font-family: var(--font-mono);
+.tabular-num {
   font-variant-numeric: tabular-nums;
 }
 
@@ -32,54 +33,46 @@ a:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 2px solid #38bdf8;
+  outline: 2px solid #0071e3;
   outline-offset: 2px;
 }
 
-.leaflet-popup-content-wrapper {
-  border-radius: 14px !important;
-  box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.45) !important;
-}
-
 .leaflet-container {
-  font-family: var(--font-sans);
-  background: #0f172a;
+  font-family: var(--font-apple);
+  background: #f2f2f7;
 }
 
-/* Clean dark-mode filter for free OpenStreetMap tiles (zero API keys needed) */
-.osm-dark-tiles .leaflet-tile-pane {
-  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) saturate(85%);
+/* Hide default Leaflet zoom buttons so we use clean iOS map controls */
+.leaflet-control-zoom {
+  display: none !important;
 }
 
-.panel-scroll::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-.panel-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-.panel-scroll::-webkit-scrollbar-thumb {
-  background: #334155;
-  border-radius: 9999px;
+.leaflet-control-attribution {
+  font-size: 9px !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(8px);
+  color: #6e6e73 !important;
+  border-top-left-radius: 8px;
 }
 
-@keyframes floatSlow {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-7px);
-  }
+/* Soften OSM tiles slightly to match Apple Maps clarity */
+.apple-light-tiles .leaflet-tile-pane {
+  filter: saturate(88%) brightness(102%) contrast(96%);
 }
 
-.mascot-float {
-  animation: floatSlow 4.5s ease-in-out infinite;
+.apple-dark-tiles .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(92%) saturate(80%);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mascot-float {
-    animation: none;
-  }
   *,
   *::before,
   *::after {

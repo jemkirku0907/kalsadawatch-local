@@ -1,26 +1,20 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  AlertTriangle,
-  ArrowLeft,
-  Car,
-  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   CloudRain,
-  Droplets,
+  Compass,
+  Layers,
   Map as MapIcon,
-  MapPin,
   Maximize2,
   Moon,
   Navigation,
   Plus,
   Search,
   ShieldAlert,
-  ShieldCheck,
   Sun,
-  Thermometer,
   ThumbsUp,
   Trash2,
-  Waves,
-  Wind,
   X,
 } from 'lucide-react';
 import type { HazardSeverity, HazardType, LatLng, LocalHazard, RouteInfo, WeatherSlot } from '../types';
@@ -44,7 +38,7 @@ interface InteractiveAppProps {
   onWeatherChange?: (slot: WeatherSlot | null, area: string) => void;
 }
 
-type MobileTab = 'map' | 'hazards' | 'route' | 'bantay';
+type MobileTab = 'map' | 'hazards' | 'route' | 'forecast';
 
 export function InteractiveApp({
   embeddedPhone = false,
@@ -61,25 +55,20 @@ export function InteractiveApp({
   const [showTraffic, setShowTraffic] = useState(true);
   const [darkMap, setDarkMap] = useState(false);
 
-  // Weather
   const [weatherSlots, setWeatherSlots] = useState<WeatherSlot[]>([]);
   const [weatherIdx, setWeatherIdx] = useState(0);
-  const [weatherLoading, setWeatherLoading] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Search
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<{ name: string; pos: LatLng }[]>([]);
   const [searching, setSearching] = useState(false);
 
-  // Route
   const [routeOrigin, setRouteOrigin] = useState('Quezon Memorial Circle, Quezon City');
   const [routeDest, setRouteDest] = useState('Makati CBD');
   const [travelMode, setTravelMode] = useState<'car' | 'motorcycle'>('motorcycle');
   const [routeInfo, setRouteInfo] = useState<RouteInfo | null>(null);
   const [routeLoading, setRouteLoading] = useState(false);
 
-  // Pinning modal
   const [pickMode, setPickMode] = useState(false);
   const [pickedPos, setPickedPos] = useState<LatLng | null>(null);
   const [pickedRoad, setPickedRoad] = useState('Pinned Road');
@@ -91,7 +80,6 @@ export function InteractiveApp({
 
   useEffect(() => {
     let active = true;
-    setWeatherLoading(true);
     fetchOpenMeteoForecast(center)
       .then((slots) => {
         if (!active) return;
@@ -100,10 +88,7 @@ export function InteractiveApp({
         setNotice(null);
       })
       .catch(() => {
-        if (active) setNotice('Weather offline — map & saved hazards still work.');
-      })
-      .finally(() => {
-        if (active) setWeatherLoading(false);
+        if (active) setNotice('Weather temporarily unavailable.');
       });
     return () => {
       active = false;
@@ -137,7 +122,7 @@ export function InteractiveApp({
         setAreaLabel(results[0].name);
         setSearchResults([]);
       } else if (results.length === 0) {
-        setNotice('No matching Philippine road or area found.');
+        setNotice('No matching location found.');
       }
     } finally {
       setSearching(false);
@@ -171,7 +156,7 @@ export function InteractiveApp({
         const name = await reverseGeocodeNominatim(pos);
         setPickedRoad(name);
       } catch {
-        // Fallback name remains
+        // Keep fallback
       }
     },
     [pickMode],
@@ -223,132 +208,124 @@ export function InteractiveApp({
 
   const handleLocateMe = () => {
     if (!navigator.geolocation) {
-      setNotice('Geolocation is not supported in this browser.');
+      setNotice('Location services unavailable.');
       return;
     }
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setCenter({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        setAreaLabel('Your Location');
+        setAreaLabel('Current Location');
         setActiveTab('map');
       },
-      () => setNotice('Could not read GPS location. Search an area instead.'),
+      () => setNotice('Could not read GPS location.'),
     );
   };
 
   return (
     <div
-      className={`flex flex-col bg-[#0b1120] text-slate-100 overflow-hidden ${
-        embeddedPhone ? 'h-[680px] rounded-[28px]' : 'h-[100dvh] w-full max-w-md mx-auto sm:border-x sm:border-slate-800'
+      className={`flex flex-col bg-[#F2F2F7] text-[#1D1D1F] overflow-hidden ${
+        embeddedPhone
+          ? 'h-[690px] rounded-[42px]'
+          : 'h-[100dvh] w-full max-w-[430px] mx-auto sm:shadow-2xl sm:border-x sm:border-black/[0.08]'
       }`}
     >
-      {/* Mobile App Top Bar */}
-      <header className="px-3.5 pt-3 pb-2.5 bg-slate-950/95 border-b border-slate-800/90 flex items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-2 min-w-0">
-          {onBackToLanding && (
-            <button
-              type="button"
-              onClick={onBackToLanding}
-              aria-label="Back to showcase"
-              className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 hover:bg-slate-800 cursor-pointer shrink-0"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </button>
-          )}
-          <img
-            src="./mascot.jpg"
-            alt="Bantay mascot"
-            className="w-9 h-9 rounded-xl object-cover border border-slate-700 shrink-0"
-          />
-          <div className="min-w-0">
-            <div className="text-xs font-extrabold text-white truncate">{areaLabel}</div>
-            <div className="text-[11px] text-sky-300 truncate">
-              {weatherLoading
-                ? 'Updating weather...'
-                : currentSlot
-                  ? `${currentSlot.tempC}°C • ${currentSlot.conditionText} • ${currentSlot.safetyScore}/100`
-                  : 'KalsadaWatch Mobile'}
+      {/* iOS Status Bar (when in phone showcase) */}
+      {embeddedPhone && (
+        <div className="px-6 pt-3 pb-1 bg-white/90 backdrop-blur-xl flex items-center justify-between text-[11px] font-semibold text-[#1D1D1F] shrink-0">
+          <span className="tabular-num">9:41</span>
+          <div className="w-24 h-5 rounded-full bg-[#1D1D1F]" />
+          <div className="flex items-center gap-1.5 text-[10px]">
+            <span>5G</span>
+            <div className="w-5 h-2.5 rounded-[3px] border border-black/35 p-[1px]">
+              <div className="w-full h-full bg-[#1D1D1F] rounded-[1px]" />
             </div>
           </div>
         </div>
+      )}
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => setDarkMap((v) => !v)}
-            aria-label="Toggle night map"
-            className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 cursor-pointer"
-          >
-            {darkMap ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-sky-400" />}
-          </button>
-          <button
-            type="button"
-            onClick={handleLocateMe}
-            aria-label="My GPS location"
-            className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-sky-400 cursor-pointer"
-          >
-            <MapPin className="w-4 h-4" />
-          </button>
+      {/* Optional Top Navigation Bar for non-map tabs or fullscreen back */}
+      {(onBackToLanding || activeTab !== 'map') && (
+        <header className="px-4 py-2.5 bg-white/85 backdrop-blur-xl border-b border-black/[0.06] flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-1 min-w-0">
+            {onBackToLanding && (
+              <button
+                type="button"
+                onClick={onBackToLanding}
+                className="flex items-center gap-0.5 text-[15px] font-medium text-[#007AFF] cursor-pointer pr-2"
+              >
+                <ChevronLeft className="w-5 h-5 -ml-1" />
+                Back
+              </button>
+            )}
+            <span className="text-[15px] font-semibold tracking-tight text-[#1D1D1F] truncate">
+              {activeTab === 'map'
+                ? areaLabel
+                : activeTab === 'hazards'
+                  ? 'Road Hazards'
+                  : activeTab === 'route'
+                    ? 'Route Check'
+                    : 'Weather & Safety'}
+            </span>
+          </div>
           {embeddedPhone && onExpandFullscreen && (
             <button
               type="button"
               onClick={onExpandFullscreen}
-              aria-label="Open fullscreen mobile app"
-              className="p-2 rounded-xl bg-sky-500 text-slate-950 cursor-pointer"
+              aria-label="Open fullscreen"
+              className="p-1.5 rounded-full bg-black/[0.05] text-[#1D1D1F] hover:bg-black/[0.1] cursor-pointer"
             >
-              <Maximize2 className="w-4 h-4" />
+              <Maximize2 className="w-3.5 h-3.5" />
             </button>
           )}
-        </div>
-      </header>
+        </header>
+      )}
 
-      {/* Notice Banner */}
       {notice && (
         <div
           role="alert"
-          className="px-3 py-2 bg-amber-950/90 border-b border-amber-500/40 text-amber-200 text-xs flex items-center justify-between gap-2 shrink-0"
+          className="px-4 py-2 bg-[#FFF8EB] border-b border-[#FF9500]/25 text-[#9A5B00] text-xs flex items-center justify-between gap-2 shrink-0"
         >
-          <span className="flex items-center gap-1.5 truncate">
-            <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">{notice}</span>
-          </span>
-          <button type="button" onClick={() => setNotice(null)} className="shrink-0 cursor-pointer">
+          <span className="truncate">{notice}</span>
+          <button type="button" onClick={() => setNotice(null)} className="cursor-pointer shrink-0">
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
 
-      {/* Main Mobile Content Area */}
+      {/* Main Content */}
       <div className="flex-1 relative overflow-hidden flex flex-col">
-        {/* TAB 1: FULL-BLEED MAP */}
+        {/* TAB 1: APPLE MAPS STYLE FULL-BLEED MAP */}
         {activeTab === 'map' && (
           <div className="relative flex-1 flex flex-col">
-            {/* Floating Search + Filter Chips */}
-            <div className="absolute top-2.5 left-2.5 right-2.5 z-[500] space-y-2 pointer-events-none">
+            {/* Floating Frosted Search & Filter Pills */}
+            <div className="absolute top-3 left-3 right-3 z-[500] space-y-2 pointer-events-none">
               <form
                 onSubmit={handleSearch}
-                className="relative flex gap-1.5 bg-slate-950/90 backdrop-blur border border-slate-700/90 rounded-2xl p-1.5 shadow-xl pointer-events-auto"
+                className="relative flex items-center gap-2 bg-white/88 backdrop-blur-xl border border-black/[0.08] rounded-full px-3.5 py-2 shadow-[0_4px_20px_rgba(0,0,0,0.08)] pointer-events-auto"
               >
-                <div className="relative flex-1 min-w-0">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search PH road or city..."
-                    className="w-full pl-8 pr-2 py-1.5 bg-transparent text-xs text-white placeholder:text-slate-400 focus:outline-none"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={searching}
-                  className="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 text-xs font-bold cursor-pointer shrink-0"
-                >
-                  {searching ? '...' : 'Go'}
-                </button>
+                <Search className="w-4 h-4 text-[#8E8E93] shrink-0" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search roads or cities"
+                  className="flex-1 min-w-0 bg-transparent text-[14px] text-[#1D1D1F] placeholder:text-[#8E8E93] focus:outline-none"
+                />
+                {searching ? (
+                  <span className="text-[11px] text-[#8E8E93]">...</span>
+                ) : embeddedPhone && onExpandFullscreen ? (
+                  <button
+                    type="button"
+                    onClick={onExpandFullscreen}
+                    aria-label="Open fullscreen app"
+                    className="w-7 h-7 rounded-full bg-black/[0.06] flex items-center justify-center text-[#1D1D1F] cursor-pointer shrink-0"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" />
+                  </button>
+                ) : null}
 
                 {searchResults.length > 0 && (
-                  <div className="absolute left-0 right-0 top-full mt-1.5 rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-1.5 space-y-1">
+                  <div className="absolute left-0 right-0 top-full mt-2 rounded-2xl bg-white/95 backdrop-blur-xl border border-black/[0.08] shadow-xl p-1.5 divide-y divide-black/[0.05]">
                     {searchResults.map((r, i) => (
                       <button
                         key={`${r.name}-${i}`}
@@ -358,7 +335,7 @@ export function InteractiveApp({
                           setAreaLabel(r.name);
                           setSearchResults([]);
                         }}
-                        className="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-xs text-slate-100 cursor-pointer"
+                        className="w-full text-left px-3 py-2.5 text-[13px] text-[#1D1D1F] hover:bg-black/[0.04] rounded-xl cursor-pointer"
                       >
                         {r.name}
                       </button>
@@ -367,35 +344,24 @@ export function InteractiveApp({
                 )}
               </form>
 
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 pointer-events-auto no-scrollbar">
-                <button
-                  type="button"
-                  onClick={() => setShowTraffic((v) => !v)}
-                  className={`px-2.5 py-1.5 rounded-full text-[11px] font-bold border shadow cursor-pointer shrink-0 ${
-                    showTraffic
-                      ? 'bg-emerald-500 text-slate-950 border-emerald-400'
-                      : 'bg-slate-950/90 text-slate-300 border-slate-700'
-                  }`}
-                >
-                  Traffic {showTraffic ? 'ON' : 'OFF'}
-                </button>
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pointer-events-auto pb-0.5">
                 {(
                   [
                     ['all', 'All'],
                     ['lubak', 'Lubak'],
                     ['slippery', 'Madulas'],
                     ['flood', 'Baha'],
-                    ['traffic', 'Jam'],
+                    ['traffic', 'Traffic'],
                   ] as const
                 ).map(([k, label]) => (
                   <button
                     key={k}
                     type="button"
                     onClick={() => setFilterType(k)}
-                    className={`px-2.5 py-1.5 rounded-full text-[11px] font-bold border shadow cursor-pointer shrink-0 ${
+                    className={`px-3 py-1.5 rounded-full text-[12px] font-medium shadow-sm transition cursor-pointer shrink-0 ${
                       filterType === k
-                        ? 'bg-sky-500 text-slate-950 border-sky-400'
-                        : 'bg-slate-950/90 text-slate-200 border-slate-700'
+                        ? 'bg-[#1D1D1F] text-white'
+                        : 'bg-white/88 backdrop-blur-md text-[#1D1D1F] border border-black/[0.06]'
                     }`}
                   >
                     {label}
@@ -404,7 +370,37 @@ export function InteractiveApp({
               </div>
             </div>
 
-            {/* Interactive Leaflet Map */}
+            {/* Apple Maps Floating Right-Side Controls */}
+            <div className="absolute right-3 top-28 z-[500] flex flex-col bg-white/88 backdrop-blur-xl border border-black/[0.08] rounded-2xl shadow-[0_4px_18px_rgba(0,0,0,0.09)] divide-y divide-black/[0.06] overflow-hidden">
+              <button
+                type="button"
+                onClick={handleLocateMe}
+                aria-label="Center on my location"
+                className="w-10 h-10 flex items-center justify-center text-[#007AFF] hover:bg-black/[0.04] cursor-pointer"
+              >
+                <Compass className="w-[18px] h-[18px]" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowTraffic((v) => !v)}
+                aria-label="Toggle traffic overlay"
+                className={`w-10 h-10 flex items-center justify-center hover:bg-black/[0.04] cursor-pointer ${
+                  showTraffic ? 'text-[#34C759]' : 'text-[#8E8E93]'
+                }`}
+              >
+                <Layers className="w-[18px] h-[18px]" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setDarkMap((v) => !v)}
+                aria-label="Toggle map appearance"
+                className="w-10 h-10 flex items-center justify-center text-[#1D1D1F] hover:bg-black/[0.04] cursor-pointer"
+              >
+                {darkMap ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
+              </button>
+            </div>
+
+            {/* Full-bleed Map */}
             <div className="flex-1 w-full h-full">
               <LeafletRoadMap
                 center={center}
@@ -420,125 +416,152 @@ export function InteractiveApp({
               />
             </div>
 
-            {/* Floating Action Button: Pin Hazard */}
-            <button
-              type="button"
-              onClick={() => setPickMode((v) => !v)}
-              className={`absolute right-3.5 z-[500] px-4 py-3 rounded-2xl shadow-2xl text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition ${
-                selectedHazard || routeInfo ? 'bottom-[150px]' : 'bottom-4'
-              } ${pickMode ? 'bg-amber-400 text-slate-950' : 'bg-sky-500 text-slate-950'}`}
-            >
-              <Plus className="w-4 h-4" />
-              {pickMode ? 'Tap Map...' : 'Pin Hazard'}
-            </button>
+            {/* Bottom Floating Weather Pill + Pin Button (when no card open) */}
+            {!selectedHazard && !routeInfo && (
+              <div className="absolute bottom-3 left-3 right-3 z-[500] flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('forecast')}
+                  className="flex items-center gap-2.5 pl-1.5 pr-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-xl border border-black/[0.08] shadow-[0_6px_24px_rgba(0,0,0,0.1)] cursor-pointer min-w-0"
+                >
+                  <img
+                    src="./mascot.jpg"
+                    alt="Bantay"
+                    className="w-8 h-8 rounded-full object-cover shrink-0"
+                  />
+                  <div className="text-left min-w-0">
+                    <div className="text-[12px] font-semibold text-[#1D1D1F] truncate tabular-num">
+                      {currentSlot ? `${currentSlot.tempC}° · Safety ${currentSlot.safetyScore}` : areaLabel}
+                    </div>
+                    <div className="text-[10px] text-[#6E6E73] truncate">
+                      {currentSlot ? `Madulas: ${currentSlot.slipperyLevel}` : 'View forecast'}
+                    </div>
+                  </div>
+                </button>
 
-            {/* Bottom Floating Card: Selected Hazard OR Route Summary */}
-            {selectedHazard ? (
-              <div className="absolute bottom-3 left-3 right-3 z-[500] rounded-2xl bg-slate-950/95 backdrop-blur border border-slate-700 p-3.5 shadow-2xl space-y-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setPickMode((v) => !v)}
+                  className={`px-4 py-2.5 rounded-full text-[13px] font-semibold shadow-[0_6px_20px_rgba(0,122,255,0.3)] flex items-center gap-1.5 cursor-pointer shrink-0 transition ${
+                    pickMode ? 'bg-[#1D1D1F] text-white' : 'bg-[#007AFF] text-white'
+                  }`}
+                >
+                  <Plus className="w-4 h-4" />
+                  {pickMode ? 'Tap Map' : 'Report'}
+                </button>
+              </div>
+            )}
+
+            {/* Selected Hazard iOS Floating Sheet */}
+            {selectedHazard && (
+              <div className="absolute bottom-3 left-3 right-3 z-[500] rounded-[24px] bg-white/95 backdrop-blur-2xl border border-black/[0.08] p-4 shadow-[0_12px_36px_rgba(0,0,0,0.14)] space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-2">
                       <span
-                        className="px-2 py-0.5 rounded-full text-[10px] font-bold text-white"
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
                         style={{ backgroundColor: HAZARD_META[selectedHazard.type].bg }}
-                      >
-                        {HAZARD_META[selectedHazard.type].label}
-                      </span>
-                      <span className="text-[10px] uppercase font-bold text-amber-300">
-                        {selectedHazard.severity}
+                      />
+                      <span className="text-[12px] font-semibold text-[#6E6E73]">
+                        {HAZARD_META[selectedHazard.type].label} ·{' '}
+                        {selectedHazard.severity === 'severe' ? 'Severe' : 'Moderate'}
                       </span>
                     </div>
-                    <div className="font-bold text-white text-sm truncate mt-1">{selectedHazard.roadName}</div>
+                    <h3 className="text-[16px] font-semibold text-[#1D1D1F] tracking-tight truncate mt-0.5">
+                      {selectedHazard.roadName}
+                    </h3>
                   </div>
                   <button
                     type="button"
                     onClick={() => setSelectedHazard(null)}
-                    className="p-1 text-slate-400 hover:text-white cursor-pointer"
+                    aria-label="Close card"
+                    className="w-7 h-7 rounded-full bg-black/[0.06] flex items-center justify-center text-[#6E6E73] cursor-pointer shrink-0"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-3.5 h-3.5" />
                   </button>
                 </div>
                 {selectedHazard.description && (
-                  <p className="text-[11px] text-slate-300 line-clamp-2">{selectedHazard.description}</p>
+                  <p className="text-[13px] text-[#6E6E73] leading-snug line-clamp-2">
+                    {selectedHazard.description}
+                  </p>
                 )}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 pt-0.5">
                   <button
                     type="button"
                     onClick={() => handleConfirm(selectedHazard.id)}
-                    className={`flex-1 py-2 rounded-xl font-bold flex items-center justify-center gap-1.5 cursor-pointer ${
+                    className={`flex-1 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
                       selectedHazard.confirmedByMe
-                        ? 'bg-sky-500 text-slate-950'
-                        : 'bg-slate-800 text-white'
+                        ? 'bg-[#007AFF] text-white'
+                        : 'bg-[#F2F2F7] text-[#1D1D1F]'
                     }`}
                   >
                     <ThumbsUp className="w-3.5 h-3.5" />
-                    {selectedHazard.confirmedByMe ? 'Confirmed' : 'Still There'} ({selectedHazard.confirmations})
+                    {selectedHazard.confirmedByMe ? 'Confirmed' : 'Confirm'} ({selectedHazard.confirmations})
                   </button>
                   <button
                     type="button"
                     onClick={() => handleResolve(selectedHazard.id)}
-                    className="px-3 py-2 rounded-xl bg-slate-800 text-slate-200 hover:bg-emerald-600 cursor-pointer"
-                    aria-label="Resolve hazard"
+                    aria-label="Remove hazard"
+                    className="w-10 h-10 rounded-xl bg-[#F2F2F7] text-[#FF3B30] flex items-center justify-center cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               </div>
-            ) : routeInfo ? (
-              <div className="absolute bottom-3 left-3 right-3 z-[500] rounded-2xl bg-slate-950/95 backdrop-blur border border-sky-500/40 p-3.5 shadow-2xl flex items-center justify-between gap-3 text-xs">
+            )}
+
+            {/* Route Summary iOS Floating Card */}
+            {!selectedHazard && routeInfo && (
+              <div className="absolute bottom-3 left-3 right-3 z-[500] rounded-[24px] bg-white/95 backdrop-blur-2xl border border-black/[0.08] p-4 shadow-[0_12px_36px_rgba(0,0,0,0.14)] flex items-center justify-between gap-3">
                 <div>
                   <div className="flex items-baseline gap-2">
-                    <span className="text-base font-extrabold text-white font-mono-num">
-                      ~{routeInfo.durationMin} min
+                    <span className="text-[20px] font-bold text-[#1D1D1F] tabular-num">
+                      {routeInfo.durationMin} min
                     </span>
-                    <span className="text-slate-400 font-mono-num">{routeInfo.distanceKm} km</span>
+                    <span className="text-[13px] text-[#6E6E73] tabular-num">{routeInfo.distanceKm} km</span>
                   </div>
-                  <div className="text-[11px] text-sky-300">
-                    {routeInfo.nearbyHazards} hazard(s) near your {routeInfo.travelMode} route
+                  <div className="text-[12px] text-[#6E6E73]">
+                    {routeInfo.nearbyHazards} hazard(s) along {routeInfo.travelMode} route
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setRouteInfo(null)}
-                  className="px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 cursor-pointer"
+                  className="px-3.5 py-2 rounded-full bg-[#F2F2F7] text-[13px] font-semibold text-[#1D1D1F] cursor-pointer"
                 >
-                  Clear
+                  End
                 </button>
               </div>
-            ) : null}
+            )}
           </div>
         )}
 
-        {/* TAB 2: HAZARDS FEED */}
+        {/* TAB 2: iOS GROUPED HAZARDS LIST */}
         {activeTab === 'hazards' && (
-          <div className="flex-1 overflow-y-auto panel-scroll p-3.5 space-y-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-sm font-extrabold text-white">Active Road Hazards</h2>
-                <p className="text-[11px] text-slate-400">
-                  {nearbyCount} reported within 5 km of {areaLabel}
-                </p>
-              </div>
+          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div className="flex items-center justify-between px-1">
+              <span className="text-[13px] text-[#6E6E73]">
+                {nearbyCount} nearby · {filteredHazards.length} active
+              </span>
               <button
                 type="button"
                 onClick={() => {
                   setActiveTab('map');
                   setPickMode(true);
                 }}
-                className="px-3 py-2 rounded-xl bg-sky-500 text-slate-950 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                className="text-[14px] font-semibold text-[#007AFF] cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" /> Pin
+                + New Pin
               </button>
             </div>
 
-            {filteredHazards.length === 0 ? (
-              <div className="p-8 rounded-2xl bg-slate-900 border border-slate-800 text-center space-y-2 text-xs text-slate-400">
-                <CheckCircle2 className="w-7 h-7 text-emerald-400 mx-auto" />
-                <p>No active hazards in this filter.</p>
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {filteredHazards.map((h) => {
+            <div className="rounded-2xl bg-white border border-black/[0.06] overflow-hidden divide-y divide-black/[0.06]">
+              {filteredHazards.length === 0 ? (
+                <div className="p-8 text-center text-[13px] text-[#86868B]">
+                  No reported hazards in this category.
+                </div>
+              ) : (
+                filteredHazards.map((h) => {
                   const meta = HAZARD_META[h.type];
                   return (
                     <button
@@ -549,52 +572,41 @@ export function InteractiveApp({
                         setCenter({ lat: h.lat, lng: h.lng });
                         setActiveTab('map');
                       }}
-                      className="w-full text-left p-3.5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-sky-500/50 space-y-1.5 cursor-pointer"
+                      className="w-full text-left px-4 py-3.5 hover:bg-black/[0.02] flex items-center justify-between gap-3 cursor-pointer"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-white truncate">{h.roadName}</span>
+                      <div className="flex items-center gap-3 min-w-0">
                         <span
-                          className="text-[10px] px-2 py-0.5 rounded-full font-bold text-white shrink-0"
+                          className="w-8 h-8 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0"
                           style={{ backgroundColor: meta.bg }}
                         >
-                          {meta.shortLabel}
+                          {meta.glyph}
                         </span>
+                        <div className="min-w-0">
+                          <div className="text-[14px] font-semibold text-[#1D1D1F] truncate">{h.roadName}</div>
+                          <div className="text-[12px] text-[#6E6E73] truncate">
+                            {meta.shortLabel} · {h.severity === 'severe' ? 'Severe' : 'Moderate'} ·{' '}
+                            {h.confirmations} confirms
+                          </div>
+                        </div>
                       </div>
-                      {h.description && (
-                        <p className="text-[11px] text-slate-400 line-clamp-2">{h.description}</p>
-                      )}
-                      <div className="flex items-center justify-between text-[11px] text-slate-500">
-                        <span className={h.severity === 'severe' ? 'text-red-400 font-semibold' : ''}>
-                          {h.severity === 'severe' ? 'Severe Risk' : 'Moderate'}
-                        </span>
-                        <span className="font-mono-num">{h.confirmations} confirmations</span>
-                      </div>
+                      <ChevronRight className="w-4 h-4 text-[#C7C7CC] shrink-0" />
                     </button>
                   );
-                })}
-              </div>
-            )}
+                })
+              )}
+            </div>
           </div>
         )}
 
-        {/* TAB 3: ROUTE CHECKER */}
+        {/* TAB 3: iOS ROUTE CHECK */}
         {activeTab === 'route' && (
-          <div className="flex-1 overflow-y-auto panel-scroll p-3.5 space-y-4 text-xs">
-            <div>
-              <h2 className="text-sm font-extrabold text-white">Route Safety Check</h2>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                Check ETA, distance, and active road hazards along your trip.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
+          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div className="grid grid-cols-2 p-1 rounded-xl bg-black/[0.06]">
               <button
                 type="button"
                 onClick={() => setTravelMode('motorcycle')}
-                className={`min-h-[44px] rounded-xl font-bold border cursor-pointer ${
-                  travelMode === 'motorcycle'
-                    ? 'bg-sky-500 text-slate-950 border-sky-400'
-                    : 'bg-slate-900 text-slate-300 border-slate-800'
+                className={`py-2 rounded-lg text-[13px] font-semibold transition cursor-pointer ${
+                  travelMode === 'motorcycle' ? 'bg-white text-[#1D1D1F] shadow-xs' : 'text-[#6E6E73]'
                 }`}
               >
                 Motorcycle
@@ -602,173 +614,139 @@ export function InteractiveApp({
               <button
                 type="button"
                 onClick={() => setTravelMode('car')}
-                className={`min-h-[44px] rounded-xl font-bold border flex items-center justify-center gap-1.5 cursor-pointer ${
-                  travelMode === 'car'
-                    ? 'bg-sky-500 text-slate-950 border-sky-400'
-                    : 'bg-slate-900 text-slate-300 border-slate-800'
+                className={`py-2 rounded-lg text-[13px] font-semibold transition cursor-pointer ${
+                  travelMode === 'car' ? 'bg-white text-[#1D1D1F] shadow-xs' : 'text-[#6E6E73]'
                 }`}
               >
-                <Car className="w-4 h-4" /> Car
+                Car
               </button>
             </div>
 
-            <form onSubmit={handleCheckRoute} className="space-y-3">
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-400 mb-1">From</label>
-                <input
-                  type="text"
-                  value={routeOrigin}
-                  onChange={(e) => setRouteOrigin(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 text-sm"
-                />
+            <form onSubmit={handleCheckRoute} className="space-y-4">
+              <div className="rounded-2xl bg-white border border-black/[0.06] overflow-hidden divide-y divide-black/[0.06]">
+                <div className="px-4 py-3">
+                  <label className="block text-[11px] font-medium text-[#86868B] mb-0.5">Start</label>
+                  <input
+                    type="text"
+                    value={routeOrigin}
+                    onChange={(e) => setRouteOrigin(e.target.value)}
+                    className="w-full text-[15px] text-[#1D1D1F] bg-transparent focus:outline-none"
+                  />
+                </div>
+                <div className="px-4 py-3">
+                  <label className="block text-[11px] font-medium text-[#86868B] mb-0.5">Destination</label>
+                  <input
+                    type="text"
+                    value={routeDest}
+                    onChange={(e) => setRouteDest(e.target.value)}
+                    className="w-full text-[15px] text-[#1D1D1F] bg-transparent focus:outline-none"
+                  />
+                </div>
               </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-400 mb-1">To</label>
-                <input
-                  type="text"
-                  value={routeDest}
-                  onChange={(e) => setRouteDest(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 text-sm"
-                />
-              </div>
+
               <button
                 type="submit"
                 disabled={routeLoading}
-                className="w-full min-h-[46px] rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm cursor-pointer"
+                className="w-full min-h-[48px] rounded-2xl bg-[#007AFF] hover:bg-[#0066D6] text-white text-[15px] font-semibold cursor-pointer transition"
               >
-                {routeLoading ? 'Calculating Route...' : 'Show Route on Map'}
+                {routeLoading ? 'Calculating...' : 'Get Route & Hazards'}
               </button>
             </form>
           </div>
         )}
 
-        {/* TAB 4: BANTAY WEATHER & ROAD SAFETY */}
-        {activeTab === 'bantay' && (
-          <div className="flex-1 overflow-y-auto panel-scroll p-3.5 space-y-3.5 text-xs">
-            <div className="rounded-2xl bg-slate-900 border border-slate-800 p-4 flex items-center gap-3.5">
-              <img
-                src="./mascot.jpg"
-                alt="Bantay mascot"
-                className="w-16 h-16 rounded-2xl object-cover border border-slate-700 shrink-0"
-              />
-              <div className="space-y-1">
-                <div className="text-xs font-extrabold text-amber-400">Bantay Road Advisory</div>
-                <p className="text-xs text-slate-200 leading-relaxed">
-                  “{currentSlot?.mascotQuote ?? 'Ingat sa biyahe! Scrub the forecast hours below.'}”
-                </p>
+        {/* TAB 4: APPLE WEATHER STYLE FORECAST + BANTAY */}
+        {activeTab === 'forecast' && (
+          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            {/* Hero Temperature & Safety Header */}
+            <div className="rounded-3xl bg-white border border-black/[0.06] p-5 text-center space-y-1">
+              <div className="text-[14px] font-semibold text-[#6E6E73]">{areaLabel}</div>
+              <div className="text-[48px] font-light tracking-tight text-[#1D1D1F] leading-none tabular-num py-1">
+                {currentSlot ? `${currentSlot.tempC}°` : '--°'}
               </div>
+              <div className="text-[14px] font-medium text-[#1D1D1F]">
+                {currentSlot?.conditionText ?? 'Loading forecast'}
+              </div>
+              {currentSlot && (
+                <div className="text-[12px] text-[#6E6E73] tabular-num">
+                  Rain {currentSlot.rainProbPct}% · {currentSlot.rainMm} mm · Wind {currentSlot.windKph} km/h
+                </div>
+              )}
             </div>
 
             {/* Hourly Scrubber */}
-            <div className="space-y-2">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Forecast Timeline ({areaLabel})
-              </div>
-              <div className="grid grid-cols-5 gap-1.5">
-                {weatherSlots.map((slot, idx) => (
-                  <button
-                    key={slot.label}
-                    type="button"
-                    onClick={() => setWeatherIdx(idx)}
-                    className={`min-h-[42px] rounded-xl font-bold border cursor-pointer ${
-                      idx === weatherIdx
-                        ? 'bg-sky-500 text-slate-950 border-sky-400'
-                        : 'bg-slate-900 text-slate-300 border-slate-800'
-                    }`}
-                  >
-                    {slot.label}
-                  </button>
-                ))}
-              </div>
+            <div className="grid grid-cols-5 p-1 rounded-xl bg-black/[0.06]">
+              {weatherSlots.map((slot, idx) => (
+                <button
+                  key={slot.label}
+                  type="button"
+                  onClick={() => setWeatherIdx(idx)}
+                  className={`py-2 rounded-lg text-[12px] font-semibold transition cursor-pointer ${
+                    idx === weatherIdx ? 'bg-white text-[#1D1D1F] shadow-xs' : 'text-[#6E6E73]'
+                  }`}
+                >
+                  {slot.label}
+                </button>
+              ))}
             </div>
 
+            {/* Road Risk Grouped Rows */}
             {currentSlot && (
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="p-3 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-                  <div className="text-slate-400 flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5" /> Safety Score
-                  </div>
-                  <div
-                    className={`text-xl font-extrabold font-mono-num ${
+              <div className="rounded-2xl bg-white border border-black/[0.06] overflow-hidden divide-y divide-black/[0.06] text-[14px]">
+                <div className="px-4 py-3 flex items-center justify-between">
+                  <span className="text-[#6E6E73]">Road Safety Score</span>
+                  <span
+                    className={`font-semibold tabular-num ${
                       currentSlot.safetyScore >= 75
-                        ? 'text-emerald-400'
+                        ? 'text-[#34C759]'
                         : currentSlot.safetyScore >= 50
-                          ? 'text-amber-400'
-                          : 'text-red-400'
+                          ? 'text-[#FF9500]'
+                          : 'text-[#FF3B30]'
                     }`}
                   >
-                    {currentSlot.safetyScore}/100
-                  </div>
+                    {currentSlot.safetyScore} / 100
+                  </span>
                 </div>
-                <div className="p-3 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-                  <div className="text-slate-400 flex items-center gap-1">
-                    <Thermometer className="w-3.5 h-3.5 text-amber-400" /> Weather
-                  </div>
-                  <div className="text-base font-extrabold text-white font-mono-num">
-                    {currentSlot.tempC}°C
-                  </div>
-                  <div className="text-[11px] text-slate-400 truncate">{currentSlot.conditionText}</div>
+                <div className="px-4 py-3 flex items-center justify-between">
+                  <span className="text-[#6E6E73]">Slippery (Madulas)</span>
+                  <span className="font-semibold text-[#1D1D1F]">{currentSlot.slipperyLevel}</span>
                 </div>
-                <div className="p-3 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-                  <div className="text-slate-400 flex items-center gap-1">
-                    <Droplets className="w-3.5 h-3.5 text-sky-400" /> Madulas Risk
-                  </div>
-                  <div
-                    className={`text-base font-extrabold ${
-                      currentSlot.slipperyLevel === 'High'
-                        ? 'text-red-400'
-                        : currentSlot.slipperyLevel === 'Moderate'
-                          ? 'text-amber-400'
-                          : 'text-emerald-400'
-                    }`}
-                  >
-                    {currentSlot.slipperyLevel}
-                  </div>
-                </div>
-                <div className="p-3 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-                  <div className="text-slate-400 flex items-center gap-1">
-                    <Waves className="w-3.5 h-3.5 text-blue-400" /> Baha Risk
-                  </div>
-                  <div
-                    className={`text-base font-extrabold ${
-                      currentSlot.floodLevel === 'High'
-                        ? 'text-red-400'
-                        : currentSlot.floodLevel === 'Moderate'
-                          ? 'text-amber-400'
-                          : 'text-emerald-400'
-                    }`}
-                  >
-                    {currentSlot.floodLevel}
-                  </div>
+                <div className="px-4 py-3 flex items-center justify-between">
+                  <span className="text-[#6E6E73]">Flood Risk (Baha)</span>
+                  <span className="font-semibold text-[#1D1D1F]">{currentSlot.floodLevel}</span>
                 </div>
               </div>
             )}
 
-            {currentSlot && (
-              <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-around font-mono-num text-slate-300">
-                <span className="flex items-center gap-1">
-                  <CloudRain className="w-4 h-4 text-sky-400" /> {currentSlot.rainProbPct}% ({currentSlot.rainMm}mm)
-                </span>
-                <span className="flex items-center gap-1">
-                  <Wind className="w-4 h-4 text-slate-400" /> {currentSlot.windKph} km/h
-                </span>
+            {/* Bantay Companion Note */}
+            <div className="rounded-2xl bg-white border border-black/[0.06] p-4 flex items-center gap-3.5">
+              <img
+                src="./mascot.jpg"
+                alt="Bantay companion"
+                className="w-12 h-12 rounded-full object-cover shrink-0"
+              />
+              <div className="space-y-0.5">
+                <div className="text-[12px] font-semibold text-[#1D1D1F]">Bantay Advisory</div>
+                <p className="text-[13px] text-[#6E6E73] leading-snug">
+                  {currentSlot?.advisory ?? 'Dry roads expected. Watch for reported potholes.'}
+                </p>
               </div>
-            )}
+            </div>
           </div>
         )}
       </div>
 
-      {/* Native Mobile Bottom Tab Bar */}
+      {/* Authentic iOS Translucent Bottom Tab Bar */}
       <nav
-        aria-label="Mobile app navigation"
-        className="grid grid-cols-4 border-t border-slate-800 bg-slate-950/95 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shrink-0"
+        aria-label="App navigation"
+        className="grid grid-cols-4 border-t border-black/[0.08] bg-white/88 backdrop-blur-2xl px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shrink-0"
       >
         {(
           [
             ['map', 'Map', MapIcon],
-            ['hazards', `Hazards`, ShieldAlert],
+            ['hazards', 'Hazards', ShieldAlert],
             ['route', 'Route', Navigation],
-            ['bantay', 'Bantay', CloudRain],
+            ['forecast', 'Forecast', CloudRain],
           ] as const
         ).map(([id, label, Icon]) => {
           const active = activeTab === id;
@@ -777,11 +755,11 @@ export function InteractiveApp({
               key={id}
               type="button"
               onClick={() => setActiveTab(id)}
-              className={`min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold cursor-pointer transition ${
-                active ? 'text-sky-400 bg-sky-500/10' : 'text-slate-400 hover:text-slate-200'
+              className={`min-h-[46px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium cursor-pointer transition ${
+                active ? 'text-[#007AFF]' : 'text-[#8E8E93]'
               }`}
             >
-              <Icon className="w-4 h-4" />
+              <Icon className="w-[21px] h-[21px]" strokeWidth={active ? 2.2 : 1.75} />
               <span>{label}</span>
             </button>
           );

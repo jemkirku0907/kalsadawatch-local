@@ -1,12 +1,12 @@
 {
-  "name": "KalsadaWatch — Road Hazard & Weather App",
+  "name": "KalsadaWatch",
   "short_name": "KalsadaWatch",
-  "description": "Mobile road condition, traffic, pothole (lubak), slippery (madulas), flood (baha), and weather forecast web app.",
+  "description": "Road conditions, potholes (lubak), slippery risk (madulas), flood alerts (baha), and hourly weather forecasts.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b1120",
-  "theme_color": "#0b1120",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "./mascot.jpg",
