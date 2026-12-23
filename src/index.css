@@ -41,12 +41,17 @@ select:focus-visible {
   outline: none;
 }
 
+.maplibregl-ctrl-bottom-right {
+  bottom: 58px !important;
+  right: 8px !important;
+}
+
 .maplibregl-ctrl-attrib {
   font-size: 9px !important;
   background: rgba(255, 255, 255, 0.72) !important;
   backdrop-filter: blur(8px);
   color: #6e6e73 !important;
-  border-top-left-radius: 8px;
+  border-radius: 9999px !important;
 }
 
 .no-scrollbar::-webkit-scrollbar {

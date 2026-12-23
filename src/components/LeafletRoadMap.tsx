@@ -1,6 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import * as maplibregl from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import type { HazardType, LatLng, LocalHazard, RouteInfo } from '../types';
+
+maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
 export const HAZARD_META: Record<
   HazardType,
